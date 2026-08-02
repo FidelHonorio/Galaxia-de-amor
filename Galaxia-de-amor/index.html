@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖 Galaxia de Amor 💖</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: #281854;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    perspective: 800px;
+  }
+
+  /* ---------- Estrellas ---------- */
+  #stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+  }
+
+  /* ---------- Nubes de estrellas ---------- */
+  .nebula {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(63px);
+    opacity: 0.4;
+    z-index: 1;
+    animation: drift 20s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(40px, -30px) scale(1.2); }
+  }
+
+  /* ---------- Contenedor 3D ---------- */
+  #space {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    transform-style: preserve-3d;
+  }
+
+  .fly-item {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    animation: flyIn linear forwards;
+    white-space: nowrap;
+    will-change: transform;
+  }
+
+  @keyframes flyIn {
+    0%   { transform: translate(-50%, -50%) translateZ(-1200px) scale(0.2); opacity: 0; }
+    10%  { opacity: 1; }
+    100% { transform: translate(-50%, -50%) translateZ(600px) scale(1.8); opacity: 0; }
+  }
+
+  .heart {
+    font-size: 2rem;
+    text-shadow: 0 0 15px #f9378e;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.25); }
+  }
+
+  .word {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #ecb9b9;
+    text-shadow: 0 0 20px #f9378e, 0 0 40px #f9378e;
+  }
+
+  .photo {
+    width: 170px;
+    height: 220px;
+    border-radius: 16px;
+    border: 3px solid rgba(255, 200, 230, 0.9);
+    box-shadow: 0 0 25px #f9378e;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    background-color: #4e123f;
+  }
+
+  /* ---------- Título ---------- */
+  h1 {
+    position: fixed;
+    top: 5vh;
+    width: 100%;
+    text-align: center;
+    font-size: clamp(1.8rem, 6vw, 4rem);
+    color: #ffd9ec;
+    text-shadow: 0 0 25px #ff4d9d, 0 0 60px #ff4d9d;
+    z-index: 5;
+    letter-spacing: 4px;
+    animation: titleGlow 3s ease-in-out infinite alternate;
+    user-select: none;
+  }
+  @keyframes titleGlow {
+    from { text-shadow: 0 0 15px #ff4d9d, 0 0 40px #ff4d9d; }
+    to   { text-shadow: 0 0 40px #ff66b2, 0 0 90px #ff66b2; }
+  }
+
+  /* ---------- Controles ---------- */
+  #controls {
+    position: fixed;
+    bottom: 4vh;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  button {
+    border: 2px solid #ff66b2;
+    background: rgba(255, 77, 157, 0.15);
+    color: #ffd9ec;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 1rem;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    transition: 0.3s;
+    font-family: inherit;
+  }
+  button:hover {
+    background: rgba(255, 77, 157, 0.45);
+    box-shadow: 0 0 20px #ff4d9d;
+  }
+
+  #msg {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: rgba(255, 217, 236, 0.6);
+    font-size: 0.85rem;
+    padding: 8px;
+    z-index: 6;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="nebula" style="width:400px;height:400px;background:#ff4d9d;left:-10%;top:20%;"></div>
+<div class="nebula" style="width:350px;height:350px;background:#7a2bff;right:-10%;top:50%;animation-delay:-10s;"></div>
+<div class="nebula" style="width:300px;height:300px;background:#ff7eb3;left:30%;bottom:-10%;animation-delay:-5s;"></div>
+
+<div id="space"></div>
+
+<h1>🩷TE AMO🩷</h1>
+
+
+<div id="controls">
+  <button id="btnMusic">🔊 Música: ON</button>
+</div>
+
+<script>
+// ==================== ESTRELLAS ====================
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function resizeCanvas() {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+  stars = Array.from({ length: 250 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.8 + 0.3,
+    s: Math.random() * 0.8 + 0.2
+  }));
+}
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const st of stars) {
+    st.y -= st.s;
+    if (st.y < 0) { st.y = canvas.height; st.x = Math.random() * canvas.width; }
+    ctx.beginPath();
+    ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.7 + 0.3})`;
+    ctx.fill();
+  }
+  requestAnimationFrame(drawStars);
+}
+resizeCanvas();
+addEventListener('resize', resizeCanvas);
+drawStars();
+
+// ==================== CONTENIDO ====================
+// 📸 AQUÍ PUEDES CAMBIAR LAS FOTOS por las tuyas (URL o ruta local)
+const fotos = [
+  'img1.png',
+  'img2.png',
+  'img3.png',
+  'img4.png',
+  'img5.png',
+  'img6.png'
+];
+
+const palabras = [
+  'Eres mi lugar favorito💕', 'Tu sonrisa ilumina mi mundo❤️', 'Contigo todo es mejor💖',
+  'Mi corazón siempre te elige😍', 'Cada día te amo más🩷',
+  'Eres mi casualidad favorita', 'Mi felicidad tiene tu nombre', 'Tú haces bonito mi mundo',
+  'Amarte es mi destino', 'Siempre volvería a elegirte', 'Eres el mejor capítulo',
+  'Mi corazón encontró su hogar❤️‍🔥', 'Gracias por existir',
+  'Contigo la vida sonríe', 'Eres mi paz', 'Quiero todos mis mañanas contigo', 'Tus abrazos son mi hogar💖',
+  'Eres mi persona favorita', 'Nuestro amor es infinito', 'Siempre serás mi elección❤️'
+];
+
+const corazones = ['💖', '💗', '💕'];
+
+const space = document.getElementById('space');
+let on = { fotos: true, palabras: true, corazones: true };
+
+function spawn(tipo) {
+  const el = document.createElement('div');
+  el.className = 'fly-item';
+
+  if (tipo === 'foto') {
+    const url = fotos[Math.floor(Math.random() * fotos.length)];
+    el.className += ' photo';
+    el.style.backgroundImage = `url('${url}')`;
+    el.style.left = (Math.random() * 60 + 20) + '%';
+    el.style.top = (Math.random() * 60 + 15) + '%';
+  } else if (tipo === 'palabra') {
+    el.className += ' word';
+    el.textContent = palabras[Math.floor(Math.random() * palabras.length)];
+    el.style.left = (Math.random() * 70 + 15) + '%';
+    el.style.top = (Math.random() * 55 + 20) + '%';
+    const size = Math.random() * 1.4 + 1;
+    el.style.fontSize = (1.6 * size) + 'rem';
+  } else {
+    el.className += ' heart';
+    el.textContent = corazones[Math.floor(Math.random() * corazones.length)];
+    el.style.left = (Math.random() * 80 + 10) + '%';
+    el.style.top = (Math.random() * 70 + 10) + '%';
+    const size = Math.random() * 2.5 + 1.5;
+    el.style.fontSize = size + 'rem';
+  }
+
+  space.appendChild(el);
+  el.style.animationDuration = (Math.random() * 2.5 + 2.5) + 's';
+  setTimeout(() => el.remove(), 6000);
+}
+
+// ==================== BUCLE PRINCIPAL ====================
+setInterval(() => {
+  const tipos = [];
+  if (on.corazones) tipos.push('corazon', 'corazon');
+  if (on.fotos) tipos.push('foto');
+  if (on.palabras) tipos.push('palabra');
+  if (tipos.length) spawn(tipos[Math.floor(Math.random() * tipos.length)]);
+}, 600);
+
+// ==================== MÚSICA ====================
+let audioCtx, musicaOn = true, timer, miAudio;
+
+function crearMusica() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  miAudio = new Audio('aud1.mp3');
+  miAudio.loop = true;
+  miAudio.volume = 50;
+  miAudio.play().catch(() => {});
+  timer = setInterval(() => {
+    if (!musicaOn || audioCtx.state !== 'running') return;
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = notas[i % notas.length] * (Math.random() * 0.5 + 0.75);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.08, t + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 1.6);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + 1.7);
+    i++;
+  }, 600);
+}
+
+const btnMusic = document.getElementById('btnMusic');
+btnMusic.addEventListener('click', () => {
+  if (!audioCtx) {
+    crearMusica();
+    musicaOn = true;
+    btnMusic.textContent = '🔊 Música: ON';
+    return;
+  }
+
+  musicaOn = !musicaOn;
+  if (musicaOn) {
+    audioCtx.resume();
+    if (miAudio) miAudio.play().catch(() => {});
+  } else if (miAudio) {
+    miAudio.pause();
+  }
+
+  btnMusic.textContent = musicaOn ? '🔊 Música: ON' : '🔇 Música: OFF';
+});
+// Iniciar música al primer clic (los navegadores lo requieren)
+document.body.addEventListener('click', () => {
+  if (!audioCtx) crearMusica();
+});
+</script>
+</body>
+</html>
